@@ -169,13 +169,15 @@ async def ingest_document(ctx: dict, item_id: int) -> str:
         except Exception as error:
             await session.rollback()
             reason = f"{type(error).__name__}: {error}"[:500]
+            logger.exception("item %s failed on attempt %s", item_id, attempt)
             if attempt >= max_tries:
                 item.status, item.error = "failed", f"gave up after {attempt} tries: {reason}"
             else:
                 item.status, item.error = "queued", f"try {attempt} failed: {reason}"
                 await session.commit()
-                logger.warning("item %s will be retried: %s", item_id, reason)
+                logger.exception("item %s failed on attempt %s", item_id, attempt)
                 raise Retry(defer=attempt * 30) from error  # in 30 s, then 60 s, then give up
+
         await session.commit()
         logger.info("item %s %s", item_id, item.status)
         return item.status
