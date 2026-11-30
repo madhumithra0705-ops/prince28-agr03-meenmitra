@@ -1275,6 +1275,17 @@ structure
 - Language: chunks 3755 and 3756 are Malayalam news articles (readable Unicode). Decide whether they
   belong in a corpus for Tamil Nadu fishers.
 
+
+  ### How my answer-key page was cut (Policy Note, page 26: Q1 fishing ban)
+
+- Structure: chunk 29 (135 tokens, page 26) holds the whole Q1 answer ("61-day ban, April 15 to June 14,
+  East Coast"). Small and precise. But the multi-line heading above it is split into four pieces
+  (chunks 27, 28, 30 are 6-8 tokens each): this is where most of the 240 tiny chunks come from.
+- Fixed: the answer sits in chunk 13 (396 tokens, pages 25-27) mixed with other schemes. Its page_no is 25,
+  so a citation would point one page too early. Both fixed chunks start mid-sentence.
+
+
+
 ### First impression
 
 Structure keeps one topic per chunk; fixed is tidy in size but mixes unrelated text. Structure looks
