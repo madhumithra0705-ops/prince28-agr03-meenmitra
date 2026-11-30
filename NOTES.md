@@ -1253,3 +1253,20 @@ structure
       1000+                                3
 ```
 <!-- chunks:end -->
+
+
+### What I saw (spot check, fixed, seed 11)
+
+- Good: chunk 3783 (seaweed rafts) is one continuous topic; fixed works when the text is plain prose.
+- Mixed content: chunk 4429 glues the end of an English form (Form XXII) to the start of a Tamil mojibake
+  section. Fixed cuts every 400 tokens and ignores section boundaries.
+- Page noise mid-sentence: chunk 3976 crosses a page break, so a page footer and a page-number table
+  land inside a sentence.
+- Language: chunks 3755 and 3756 are Malayalam news articles (readable Unicode). Decide whether they
+  belong in a corpus for Tamil Nadu fishers.
+
+### First impression
+
+Structure keeps one topic per chunk; fixed is tidy in size but mixes unrelated text. Structure looks
+better for answering questions, once tiny/empty chunks are dropped. The biggest problems (legacy Tamil
+encoding, bad titles, broken headings) come from parsing and affect both strategies equally.
