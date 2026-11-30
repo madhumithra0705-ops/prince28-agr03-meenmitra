@@ -1274,9 +1274,7 @@ structure
   land inside a sentence.
 - Language: chunks 3755 and 3756 are Malayalam news articles (readable Unicode). Decide whether they
   belong in a corpus for Tamil Nadu fishers.
-
-
-  ### How my answer-key page was cut (Policy Note, page 26: Q1 fishing ban)
+### How my answer-key page was cut (Policy Note, page 26: Q1 fishing ban)
 
 - Structure: chunk 29 (135 tokens, page 26) holds the whole Q1 answer ("61-day ban, April 15 to June 14,
   East Coast"). Small and precise. But the multi-line heading above it is split into four pieces
@@ -1291,3 +1289,27 @@ structure
 Structure keeps one topic per chunk; fixed is tidy in size but mixes unrelated text. Structure looks
 better for answering questions, once tiny/empty chunks are dropped. The biggest problems (legacy Tamil
 encoding, bad titles, broken headings) come from parsing and affect both strategies equally.
+
+
+### D11 · My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem (cut table, mid-sentence, no section…) |
+|---|---|---|---|---|---|
+| 1 | structure | | | | |
+| 2 | structure | | | | |
+| 3 | structure | | | | |
+| 4 | structure | | | | |
+| 5 | structure | | | | |
+| 6 | fixed | | | | |
+| 7 | fixed | | | | |
+| 8 | fixed | | | | |
+| 9 | fixed | | | | |
+| 10 | fixed | | | | |
+
+- The chunk that holds the answer to my question 1 ("When is the annual fishing ban on Tamil Nadu's east coast?"): structure chunk ___ (page ___), fixed chunk ___ . Which one would I rather show the model?
+- I chose the ______ strategy because ___ (one number from the table, one finding from the spot checks).
+- Chunk size: ___ tokens, because ___
+
+### One thing that went wrong today, and how I fixed it
