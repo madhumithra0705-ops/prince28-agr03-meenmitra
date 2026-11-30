@@ -190,8 +190,10 @@ class Chunk(Base):
     __tablename__ = "chunks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    document_id: Mapped[int] = mapped_column(
-        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    document_id: Mapped[str] = mapped_column(
+        String(50),
+        ForeignKey("documents.id", ondelete="CASCADE"),
+        index=True,
     )
     # small-to-big: a chunk may point at a bigger chunk of the same section (kind "parent")
     parent_id: Mapped[int | None] = mapped_column(
