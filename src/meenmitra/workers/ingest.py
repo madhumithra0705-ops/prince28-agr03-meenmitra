@@ -1,4 +1,4 @@
-"""One job = one document: get the file, parse it, extract its record, store everything.
+"""One job = one document: get the file, parse it, extract its record, cut it into chunks.
 
 A job can run twice (the worker died, or a retry). That is safe, because every step first
 checks what is already in the database: a document is identified by its content hash.
@@ -17,7 +17,9 @@ from arq import Retry
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from meenmitra.db.chunks import ChunkRepository
 from meenmitra.db.models import Document, IngestItem
+from meenmitra.ingest.chunk import chunk_pages
 from meenmitra.ingest.fetch import RETRYABLE, HostGate, Robots, Source, fetch_one
 from meenmitra.ingest.parse import ParseError, parse_file
 from meenmitra.ingest.store import document_id, save_document, save_failure
@@ -132,6 +134,7 @@ async def process(ctx: dict, session: AsyncSession, item: IngestItem) -> tuple[s
     pages = int((document.document_metadata or {}).get("pages", 0))
     task = ctx.get("extract")  # None when there is no extract prompt or no model key
     note = (document.document_metadata or {}).get("extract") or {}
+    chunks, problem = ChunkRepository(session), ""
     if task and (note.get("prompt") != task["version"] or "error" in note):
         await ctx["pace"].wait()
         text = await document_text(session, document, task["chars"])
@@ -139,9 +142,23 @@ async def process(ctx: dict, session: AsyncSession, item: IngestItem) -> tuple[s
             ctx["gateway"], task["schema"], task["prompt"], task["version"], document.title, text
         )
         await save(session, document, result, task["version"])
-        if result.record is None:
-            raise Permanent(f"extract: {result.errors[-1][:200]}")
+        if result.record is None:  # no record, but the text is still worth searching: go on
+            problem = f"extract: {result.errors[-1][:200]}"
+        else:
+            await chunks.refresh_metadata(document)  # chunks carry a copy of the record
         status = "done"
+    settings = ctx["settings"]
+    if not await chunks.exists(document.id, settings.chunk_strategy):
+        pieces = chunk_pages(
+            await chunks.pages(document.id),
+            settings.chunk_strategy,
+            settings.chunk_tokens,
+            settings.chunk_overlap,
+        )
+        await chunks.replace(document, settings.chunk_strategy, pieces)
+        status = "done"
+    if problem:
+        raise Permanent(problem)
     return status, pages
 
 
@@ -175,7 +192,6 @@ async def ingest_document(ctx: dict, item_id: int) -> str:
             else:
                 item.status, item.error = "queued", f"try {attempt} failed: {reason}"
                 await session.commit()
-                logger.exception("item %s failed on attempt %s", item_id, attempt)
                 raise Retry(defer=attempt * 30) from error  # in 30 s, then 60 s, then give up
 
         await session.commit()
