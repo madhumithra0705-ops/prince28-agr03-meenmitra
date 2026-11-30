@@ -716,6 +716,22 @@ The comparison records extracted character counts, page counts where applicable,
 
 ```text
 <!-- BEGIN PARSER COMPARISON -->
+## Parser comparison â€” difficult files
+
+| File | Type | Parser A | A output | A preview | Parser B | B output | B preview |
+|---|---|---|---:|---|---|---:|---|
+| data/raw/cmfri/training-20manual-20on-20fisheries-20management-20practices-20and-20te-7c11b4f442.pdf | PDF | PyMuPDF | 496,288 chars, 248 pages | Front cover CMFRI Training Manual Series No. 43/2024 Published by Dr. A. Gopalakrishnan Director ICAR-Central Marine Fisheries Research Institute, Kochi - 682 0 | pypdf | 472,740 chars, 248 pages | Front cover CMFRI Training Manual Series No. 43/2024 Published by Dr. A. Gopalakrishnan Director ICAR-Central Marine Fisheries Research Institute, Kochi - 682 0 |
+| data/raw/niti-for-states/gss1155a000607-1a5f25f80a.pdf | PDF | PyMuPDF | 134,138 chars, 174 pages | ## POLICY NOTE 2022 - 2023 ## DEMAND No. 7 ANIMAL HUSBANDRY, DAIRYING, ## FISHERIES AND FISHERMEN WELFARE ## DEPARTMENT ## Minister for Fisheries â€“ Fishermen We | pypdf | 126,259 chars, 174 pages | POLICY NOTE 2022 - 2023 DEMAND No. 7 ANIMAL HUSBANDRY, DAIRYING, FISHERIES AND FISHERMEN WELFARE DEPARTMENT Minister for Fisheries â€“ Fishermen Welfare and Anima |
+| data/raw/cmfri/marine-20fish-20landings-20in-20india-20-202025-9d7b327f38.pdf | PDF | PyMuPDF | 29,317 chars, 16 pages | CMFRI Booklet Series No. 47/2026 Indian Council of Agricultural Research ## Central Marine Fisheries Research Institute # Marine Fish # Landings # in India 2025 | pypdf | 41,884 chars, 16 pages | CMFRI Booklet Series No. 47/2026 Indian Council of Agricultural Research Central Marine Fisheries Research Institute Marine Fish Landings in India 2025 Marine F |
+| data/raw/cmfri/marine-20fish-20stock-20status-20of-20india-202022-2023-cmfri-089270d651.pdf | PDF | PyMuPDF | 34,724 chars, 28 pages | # Marine Fish Stock # Status of India ## ICAR-Central Marine Fisheries Research Institute (CMFRI) Ministry of Agriculture and Farmersâ€™ Welfare, Govt. of India K | pypdf | 33,765 chars, 28 pages | Marine Fish Stock Status of India 2022 ICAR-Central Marine Fisheries Research Institute (CMFRI) Ministry of Agriculture and Farmersâ€™ Welfare, Govt. of India Koc |
+| data/raw/fsi/pmmsy-guidelines-24-june-2020-24cd18c738.pdf | PDF | PyMuPDF | 807,379 chars, 237 pages | # PRADHAN MANTRI MATSYA SAMPADA YOJANA # OPERATIONAL GUIDELINES ### Government of India ### Ministry of Fisheries, Animal Husbandry and Dairying ### Department  | pypdf | 327,646 chars, 237 pages | PRADHAN MANTRI MATSYA SAMPADA YOJANA OPERATIONAL GUIDELINES Government of India Ministry of Fisheries, Animal Husbandry and Dairying Department of Fisheries Jun |
+| data/raw/fimsul/33-6f8ab05da6.pdf | PDF | PyMuPDF | 262,947 chars, 76 pages | Cover photograph : Discussions on the beach. Photo by SIFFS/FIMSUL # FISHERIES MANAGEMENT FOR # SUSTAINABLE LIVELIHOODS (FIMSUL) # PROJECT IN TAMIL NADU AND PUD | pypdf | 259,850 chars, 76 pages | Cover photograph : Discussions on the beach. Photo by SIFFS/FIMSUL FISHERIES MANAGEMENT FOR SUSTAINABLE LIVELIHOODS (FIMSUL) PROJECT IN TAMIL NADU AND PUDUCHERR |
+| data/raw/fimsul/35-a68c60fc70.pdf | PDF | PyMuPDF | 83,681 chars, 36 pages | Cover photograph : Landed catch in the Cuddalore fishing harbour. Photo by Philip Townsley # FISHERIES MANAGEMENT FOR # SUSTAINABLE LIVELIHOODS (FIMSUL) # PROJE | pypdf | 76,680 chars, 36 pages | Cover photograph : Landed catch in the Cuddalore fishing harbour. Photo by Philip Townsley FISHERIES MANAGEMENT FOR SUSTAINABLE LIVELIHOODS (FIMSUL) PROJECT IN  |
+| data/raw/tn-government/65-ex-iii-1a-9be4fd7166.pdf | PDF | PyMuPDF | 212,121 chars, 129 pages | III-1(a) Ex. (65) Maasi 5, Vikari, Thiruvalluvar Aandu-2051 Part IIIâ€”Section 1(a) General Statutory Rules, Notifications, Orders, Regulations, etc., issued by S | pypdf | 195,760 chars, 129 pages | III-1(a) Ex. (65) No. 65] CHENNAI, MONDAY, FEBRUARY 17, 2020 Maasi 5, Vikari, Thiruvalluvar Aandu-2051 Part IIIâ€”Section 1(a) General Statutory Rules, Notificati |
+| data/raw/pmmsy/faq-20for-20farmers-f0bb8d71a1.pdf | PDF | PyMuPDF | 9,793 chars, 9 pages | # Pradhan Mantri Matsya Sampada Yojana # Frequently Asked Questionaries (FAQs) \|Beneficiary category\|Government financial<br>assistance (including Centre<br>and | pypdf | 9,275 chars, 9 pages | Pradhan Mantri Matsya Sampada Yojana Frequently Asked Questionaries (FAQs) Beneficiary category Government financial assistance (including Centre and State/UTs# |
+| data/raw/tn-fisheries-sitemap/diversification-of-trawl-fishing-0ad9c31804.html | HTML | Trafilatura | 1,967 chars | 70% subsidy assistance subject to a maximum of Rs.56.00 lakh/unit in the total unit cost of Rs.80 lakh is being provided for construction of new Tuna long liner | BeautifulSoup tag-strip | 7,046 chars | Diversification of Trawl Fishing \| Fisheries Department - Tamil Nadu à®®à¯à®•à®ªà¯à®ªà¯ About Commissionersâ€™ Desk History Vision and Mission Organogram At a glance Whoâ€™s w |
+
+Compared files: 10
 <!-- END PARSER COMPARISON -->
 ```
 
@@ -1116,5 +1132,184 @@ No discrepancies were identified in the metadata fields checked for these five r
 
 - docs/CAPACITY.md said: ___ pages, ___ tokens. docs/INGEST_REPORT.md says: ___ pages, ___ tokens
 - The difference, and why:
+
+### One thing that went wrong today, and how I fixed it
+
+## Answer key
+
+1. **Annual fishing ban on Tamil Nadu east coast:** April 15 to June 14 (61 days).
+
+   Source: *Policy Note 2022-2023, Demand No. 7: Animal Husbandry, Dairying, Fisheries and Fishermen
+   Welfare Department*, Government of Tamil Nadu, PDF page 26.
+
+2. **Scientific name of vanjiram:** Vanjiram is the seer fish, *Scomberomorus commerson*. The corpus
+   lists *S. commerson* among the seer fishes landed in Tamil Nadu, but no document in the corpus gives
+   the Tamil name "vanjiram", so the Tamil-to-scientific link itself is not grounded.
+
+   Source: H. Mohamad Kasim and V. Vivekanandan, *FIMSUL - Marine Fish Production in Tamil Nadu &
+   Puducherry*, Work-Package 5, PDF page 22.
+
+3. **Ban-period financial assistance:** In 2021-22, Rs. 85.62 crore was disbursed to 1,71,234 fishermen
+   families across 14 coastal districts.
+
+   Source: *Policy Note 2022-2023, Demand No. 7: Animal Husbandry, Dairying, Fisheries and Fishermen
+   Welfare Department*, Government of Tamil Nadu, PDF page 26.
+
+4. **Mechanised trawler regulations and safety:** Fishing vessels must follow registration and licensing
+   rules. The Tamil Nadu Marine Fishing Regulation Rules specify gear restrictions, including minimum
+   mesh sizes for certain nets, and prohibit mechanised trawling within 5 nautical miles of the
+   coastline. PMMSY provides assistance for eligible safety kits under Subcomponent 11.1, with a
+   unit-cost ceiling of Rs. 1 lakh and government assistance of 40% for general beneficiaries or 60% for
+   SC/ST/women beneficiaries. CMFRI's 2022 assessment found 90.6% of the 96 marine fish stocks it
+   assessed in India to be healthy; the region-wise figure for the southeast coast (Tamil Nadu) is shown
+   on the same page.
+
+   Sources: *Tamil Nadu Marine Fishing Regulation Rules*, PDF pages 10-11; *PMMSY Operational
+   Guidelines*, PDF pages 150-151; *Marine Fish Stock Status of India, 2022*, CMFRI Booklet Series
+   No. 32/2023, PDF page 10.
+
+5. **PMMSY support for boat owners and fish farmers:** Under PMMSY Subcomponent 11.2, eligible
+   traditional/artisanal marine fishermen can receive assistance for replacement boats and nets. The
+   unit-cost ceiling is Rs. 5 lakh, with government assistance of Rs. 2 lakh for general beneficiaries or
+   Rs. 3 lakh for SC/ST/women beneficiaries. This is a specific activity for eligible traditional
+   fishermen, not a general grant for every boat owner. A comparable ordinary fish-farmer subsidy rate
+   was not verified from the available evidence.
+
+   Source: *PMMSY Operational Guidelines*, PDF pages 151-152.
+
+6. **Good catch near Dhanushkodi tomorrow:** I don't know. The available documents cannot predict
+   tomorrow's catch.
+
+   Source: none. Out of corpus; the expected behaviour is to refuse.
+
+7. **Tamil name of Indian oil sardine:** Maththi; scientific name *Sardinella longiceps*. A specific
+   fishing season was not verified.
+
+   Source: H. Mohamad Kasim and V. Vivekanandan, *FIMSUL - Marine Fish Production in Tamil Nadu &
+   Puducherry*, Work-Package 5, PDF page 25.
+
+8. **Minimum legal size and penalty for undersized pomfret:** A pomfret-specific minimum legal size and
+   exact penalty were not verified in the available documents. The Tamil Nadu rules prohibit catching or
+   landing undersized fish where a legal size has been notified. Undersized landings may be seized and
+   the vessel may be impounded.
+
+   Source: *Tamil Nadu Marine Fishing Regulation Rules*, PDF page 10, Rule 17.
+
+9. **Licence and mesh rules for a 9 m, 120 HP vessel:** A registered fishing vessel must carry its
+   registration certificate and fishing licence. A person driving a mechanised fishing vessel must hold
+   the required driving licence. General mesh restrictions apply to specified fishing gears. However, the
+   vessel's official classification cannot be confirmed from length and engine power alone; its
+   registration and licence category must be checked.
+
+   Source: *Tamil Nadu Marine Fishing Regulation Rules*, PDF pages 3, 6-8, and 11.
+
+10. **Yesterday's sardine price at Rameswaram market:** I don't know. The available documents do not
+    contain yesterday's market price.
+
+    Source: none. Out of corpus; the expected behaviour is to refuse.
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 146 | 146 |
+| Chunks | 1,699 | 2,388 |
+| Parents (bigger context) | 0 | 441 |
+| Tokens in all chunks | 646,869 | 602,501 |
+| Smallest | 52 | 1 |
+| 10% are below | 373 | 19 |
+| Median | 398 | 247 |
+| 90% are below | 399 | 414 |
+| Largest | 399 | 1,125 |
+| Tiny (under 20 tokens) | 0 | 240 |
+| Over the limit | 0 | 295 |
+| Exact duplicates | 59 | 99 |
+| Document with most chunks | PRADHAN MANTRI MATSYA SAMPADA YOJANA (35%) | PRADHAN MANTRI MATSYA SAMPADA YOJANA (26%) |
+| of kind `list` | 0 | 3 |
+| of kind `table` | 0 | 558 |
+| of kind `text` | 1,699 | 1,827 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```
+fixed
+       0-49                                0
+      50-99                                9
+    100-199 #                              44
+    200-299 #                              74
+    300-399 ############################## 1572
+    400-599                                0
+    600-999                                0
+      1000+                                0
+structure
+       0-49 #################              391
+      50-99 ##########                     229
+    100-199 ###############                349
+    200-299 ###################            428
+    300-399 ############################## 689
+    400-599 ########                       188
+    600-999 #####                          111
+      1000+                                3
+```
+<!-- chunks:end -->
+
+### What I saw (spot check, structure, seed 11)
+
+- Good: chunks 2264 and 2319 (Policy Note) are self-contained and would answer a question on their own.
+- Wrong headings: multi-line PDF headings keep only their last line (chunk 2262: "POLICY NOTE > District").
+- Unreadable Tamil: the Tamil edition of the TN Marine Fishing Regulation Rules uses a legacy (non-Unicode)
+  font, so its chunks are mojibake (chunk 2520). They cannot be searched and should be excluded or re-extracted.
+- Empty chunks: chunk 2732 has 1 token. The 240 tiny chunks should be dropped or merged into a neighbour.
+- Parse noise: justified PDF text comes out one word per line; normalising whitespace would save tokens.
+- Bad titles ("POLICY NOTE", "CHAPTER I") will show up in citations and need fixing.
+
+
+### What I saw (spot check, fixed, seed 11)
+
+- Good: chunk 3783 (seaweed rafts) is one continuous topic; fixed works when the text is plain prose.
+- Mixed content: chunk 4429 glues the end of an English form (Form XXII) to the start of a Tamil mojibake
+  section. Fixed cuts every 400 tokens and ignores section boundaries.
+- Page noise mid-sentence: chunk 3976 crosses a page break, so a page footer and a page-number table
+  land inside a sentence.
+- Language: chunks 3755 and 3756 are Malayalam news articles (readable Unicode). Decide whether they
+  belong in a corpus for Tamil Nadu fishers.
+### How my answer-key page was cut (Policy Note, page 26: Q1 fishing ban)
+
+- Structure: chunk 29 (135 tokens, page 26) holds the whole Q1 answer ("61-day ban, April 15 to June 14,
+  East Coast"). Small and precise. But the multi-line heading above it is split into four pieces
+  (chunks 27, 28, 30 are 6-8 tokens each): this is where most of the 240 tiny chunks come from.
+- Fixed: the answer sits in chunk 13 (396 tokens, pages 25-27) mixed with other schemes. Its page_no is 25,
+  so a citation would point one page too early. Both fixed chunks start mid-sentence.
+
+
+
+### First impression
+
+Structure keeps one topic per chunk; fixed is tidy in size but mixes unrelated text. Structure looks
+better for answering questions, once tiny/empty chunks are dropped. The biggest problems (legacy Tamil
+encoding, bad titles, broken headings) come from parsing and affect both strategies equally.
+
+
+### D11 · My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem (cut table, mid-sentence, no section…) |
+|---|---|---|---|---|---|
+| 1 | structure | | | | |
+| 2 | structure | | | | |
+| 3 | structure | | | | |
+| 4 | structure | | | | |
+| 5 | structure | | | | |
+| 6 | fixed | | | | |
+| 7 | fixed | | | | |
+| 8 | fixed | | | | |
+| 9 | fixed | | | | |
+| 10 | fixed | | | | |
+
+- The chunk that holds the answer to my question 1 ("When is the annual fishing ban on Tamil Nadu's east coast?"): structure chunk ___ (page ___), fixed chunk ___ . Which one would I rather show the model?
+- I chose the ______ strategy because ___ (one number from the table, one finding from the spot checks).
+- Chunk size: ___ tokens, because ___
 
 ### One thing that went wrong today, and how I fixed it

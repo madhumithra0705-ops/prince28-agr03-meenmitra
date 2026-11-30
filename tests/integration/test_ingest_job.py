@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 
 from meenmitra.config import Settings
 from meenmitra.db.ingest_jobs import IngestRepository
-from meenmitra.db.models import Document, IngestItem, IngestJob, ParseFailure
+from meenmitra.db.models import Chunk, Document, IngestItem, IngestJob, ParseFailure
 from meenmitra.db.session import make_engine, make_sessionmaker
 from meenmitra.llm.gateway import FakeLLM, LLMError, LLMGateway
 from meenmitra.workers.ingest import Pace, ingest_document
@@ -151,3 +151,21 @@ async def test_a_document_that_keeps_killing_the_worker_is_given_up(world):
     assert await ingest_document(ctx, item_id) == "failed"
     assert "never finished" in (await world["item"](item_id)).error
     assert await world["count"](Document) == 0  # it was not touched a fourth time
+
+
+async def test_the_job_cuts_chunks_even_when_extraction_fails_and_updates_them_later(world):
+    ctx, llm = world["ctx"], world["llm"]
+    _, (first,) = await world["queue"](world["record"]("fees.md"))
+    llm.script = ["not json"] * 3  # the model never produces a valid record
+    assert await ingest_document(ctx, first) == "failed"
+    assert (await world["item"](first)).error.startswith("extract: ")
+    chunks = await world["count"](Chunk)
+    assert chunks >= 1  # no record, but the text can still be searched
+
+    _, (again,) = await world["queue"](world["record"]("fees.md"))
+    llm.script = [GOOD]  # a later run succeeds: the chunks copy the new record, none is added
+    assert await ingest_document(ctx, again) == "done"
+    async with ctx["sessionmaker"]() as session:
+        chunk = await session.scalar(select(Chunk))
+    assert chunk.metadata_["kind"] == "circular" and chunk.page_no == 1
+    assert await world["count"](Chunk) == chunks
