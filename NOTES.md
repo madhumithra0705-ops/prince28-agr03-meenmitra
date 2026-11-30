@@ -1254,6 +1254,16 @@ structure
 ```
 <!-- chunks:end -->
 
+### What I saw (spot check, structure, seed 11)
+
+- Good: chunks 2264 and 2319 (Policy Note) are self-contained and would answer a question on their own.
+- Wrong headings: multi-line PDF headings keep only their last line (chunk 2262: "POLICY NOTE > District").
+- Unreadable Tamil: the Tamil edition of the TN Marine Fishing Regulation Rules uses a legacy (non-Unicode)
+  font, so its chunks are mojibake (chunk 2520). They cannot be searched and should be excluded or re-extracted.
+- Empty chunks: chunk 2732 has 1 token. The 240 tiny chunks should be dropped or merged into a neighbour.
+- Parse noise: justified PDF text comes out one word per line; normalising whitespace would save tokens.
+- Bad titles ("POLICY NOTE", "CHAPTER I") will show up in citations and need fixing.
+
 
 ### What I saw (spot check, fixed, seed 11)
 
