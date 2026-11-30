@@ -1207,3 +1207,49 @@ No discrepancies were identified in the metadata fields checked for these five r
     contain yesterday's market price.
 
     Source: none. Out of corpus; the expected behaviour is to refuse.
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 146 | 146 |
+| Chunks | 1,699 | 2,388 |
+| Parents (bigger context) | 0 | 441 |
+| Tokens in all chunks | 646,869 | 602,501 |
+| Smallest | 52 | 1 |
+| 10% are below | 373 | 19 |
+| Median | 398 | 247 |
+| 90% are below | 399 | 414 |
+| Largest | 399 | 1,125 |
+| Tiny (under 20 tokens) | 0 | 240 |
+| Over the limit | 0 | 295 |
+| Exact duplicates | 59 | 99 |
+| Document with most chunks | PRADHAN MANTRI MATSYA SAMPADA YOJANA (35%) | PRADHAN MANTRI MATSYA SAMPADA YOJANA (26%) |
+| of kind `list` | 0 | 3 |
+| of kind `table` | 0 | 558 |
+| of kind `text` | 1,699 | 1,827 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```
+fixed
+       0-49                                0
+      50-99                                9
+    100-199 #                              44
+    200-299 #                              74
+    300-399 ############################## 1572
+    400-599                                0
+    600-999                                0
+      1000+                                0
+structure
+       0-49 #################              391
+      50-99 ##########                     229
+    100-199 ###############                349
+    200-299 ###################            428
+    300-399 ############################## 689
+    400-599 ########                       188
+    600-999 #####                          111
+      1000+                                3
+```
+<!-- chunks:end -->
