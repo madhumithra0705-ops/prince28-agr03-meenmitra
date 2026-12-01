@@ -1391,12 +1391,3 @@ Problem: The ingestion worker was creating chunks but did not call the embedding
 Solution: The worker now calls embed_chunks() after chunk creation, using the current document ID, embedding model, chunk strategy, and token pacing (commit b18fae3). The integration tests were corrected to cover it.
 
 Learning: Creating chunks and generating embeddings are separate pipeline stages. Both must be connected and tested.
-
-### Day 6 estimate against Day 12 measurement (10,000 pages)
-
-| | Day 6 estimate | Day 12 measured |
-|---|---|---|
-| Vectors (768 numbers) | ~21.6 MiB | 66.0 MB |
-| Embedding everything once | ~$0.66 | Rs 78.26 (~$0.9) |
-
-The vector memory is about 3 times the Day 6 estimate. Day 6 assumed fewer vectors per page; the measured corpus gives 2.1 chunks per page (2,346 chunks from 1,092 pages), so the full target needs about 21,484 vectors. The cost estimate was close. Memory is still small: 66 MB of vectors (about 132 MB with the index) fits easily in Postgres, and at 256 numbers it would be 22 MB.
