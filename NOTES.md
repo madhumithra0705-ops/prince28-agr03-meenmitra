@@ -1324,40 +1324,41 @@ My first database inspection query used a page column that did not exist. I chec
 <!-- embeddings:start -->
 | Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
 |---|---|---|---|---|---|---|---|
-| local:sentence-transformers/paraphrase-multilingual-mpnet-base-v2 @ 768 | 38% | 0.32 | 2,346 | 7.2 | 95 | 0.68 | 0.60 |
+| local:BAAI/bge-small-en-v1.5 @ 384 | 62% | 0.32 | 2,346 | 3.6 | 39 | 0.76 | 0.72 |
+| local:BAAI/bge-small-en-v1.5 @ 256 | 38% | 0.34 | 2,346 | 2.4 | 32 | 0.79 | 0.74 |
 
 Rank of the first right chunk for every question (- = not in the top 20):
 
-| # | Question | local:sentence-transformers/paraphrase-multilingual-mpnet-base-v2 @ 768 |
-|---|---|---|
-| 1 | When is the annual fishing ban on Tamil Nadu's east coast? | 3 |
-| 2 | What is the scientific name of vanjiram? | - |
-| 3 | What welfare does a fisher family get during the ban period? | 1 |
-| 4 | I own a mechanised trawler in Rameswaram. What gear and mesh rules app | 13 |
-| 5 | Compare PMMSY support for boat owners and for fish farmers. | - |
-| 6 | What is the Tamil name of Indian oil sardine and when is its fishing s | 1 |
-| 7 | What is the minimum legal size for catching pomfret, and is there a pe | 8 |
-| 8 | My boat has a 9 m length and a 120 HP engine. Does it need a licence,  | 18 |
+| # | Question | local:BAAI/bge-small-en-v1.5 @ 384 | local:BAAI/bge-small-en-v1.5 @ 256 |
+|---|---|---|---|
+| 1 | When is the annual fishing ban on Tamil Nadu's east coast? | 2 | 2 |
+| 2 | What is the scientific name of vanjiram? | - | - |
+| 3 | What welfare does a fisher family get during the ban period? | 4 | - |
+| 4 | I own a mechanised trawler in Rameswaram. What gear and mesh rules app | 4 | 6 |
+| 5 | Compare PMMSY support for boat owners and for fish farmers. | - | - |
+| 6 | What is the Tamil name of Indian oil sardine and when is its fishing s | 1 | 1 |
+| 7 | What is the minimum legal size for catching pomfret, and is there a pe | 2 | 1 |
+| 8 | My boat has a 9 m length and a 120 HP engine. Does it need a licence,  | 12 | 12 |
 <!-- embeddings:end -->
-
 
 
 ### D12 · Embeddings
 
-- First full run: ___ chunk texts, ___ requests, ___ min. Second run: embedded=___ requests=___ (the cache hit)
-- I chose ______ at ___ numbers because ___ (hit@5 ___ against ___ ).
-- A question both models got wrong: "___". Why (the chunk, the question, or the model?):
-- Best score of my unanswerable question 6: ___ . Lowest best score of an answerable one: ___
+- First full run (gemini-embedding-001, 768): 2252 chunk texts; 1968 embedded, then stopped by the free-tier daily quota (HTTP 429). The remaining 284 run after the quota resets.
+- Local run (local:BAAI/bge-small-en-v1.5, 384): 2252 chunk texts, 2176 already in the cache, embedded=76 requests=5 seconds=41. Second run: embedded=0 requests=0 (the cache hit).
+- I chose local:BAAI/bge-small-en-v1.5 at 384 numbers for now because cutting to 256 dropped hit@5 sharply (hit@5 62% against 38%); bge-small is not a Matryoshka model. Gemini (gemini-embedding-001 @ 768) will be compared after the quota resets.
+- A question both models got wrong: "What is the scientific name of vanjiram?". Why: the question uses the Tamil name only; the top hits were a species table and eel-species abstracts, not the page with the answer. The small English model does not link "vanjiram" to "seer fish" or its scientific name, so this is mainly a model and vocabulary limit (the question could also add "seer fish").
+- Best score of my unanswerable question 6: 0.716 . Lowest best score of an answerable one: 0.630 (question 2, vanjiram). The unanswerable question scored higher than an answerable one, so a single score cut-off cannot separate them.
 
 ### One thing that went wrong today, and how I fixed it
 
 1. Gemini embedding API quota error
 
-Problem: Gemini embedding comparison returned HTTP 429 because the API quota was exceeded.
+Problem: Gemini embedding comparison and the full corpus run returned HTTP 429 because the free-tier daily quota was exceeded.
 
-Solution: Checked the provider quota limitation and avoided repeatedly sending requests while the quota was unavailable. Local embedding models were used to continue the comparison work.
+Solution: Stopped retrying while the quota was unavailable (retries only waste quota). Everything embedded before the error was already saved in the cache, so the run resumes after the daily reset. Local embedding models were used to continue the comparison work.
 
-Learning: API quota and rate limits must be considered when planning embedding experiments.
+Learning: API quota and rate limits must be considered when planning embedding experiments. A resumable, cached job makes a quota stop harmless.
 
 2. Local BGE model loading took a long time
 
@@ -1385,8 +1386,8 @@ Learning: Idempotent embedding saves API usage, time, and storage.
 
 5. Worker embedding integration
 
-Problem: The ingestion worker was creating chunks but did not yet call the embedding-cache function.
+Problem: The ingestion worker was creating chunks but did not call the embedding-cache function.
 
-Solution: The worker needs to call embed_chunks() after chunk creation, using the current document ID, embedding model, chunk strategy, and token pacing.
+Solution: The worker now calls embed_chunks() after chunk creation, using the current document ID, embedding model, chunk strategy, and token pacing (commit b18fae3). The integration tests were corrected to cover it.
 
 Learning: Creating chunks and generating embeddings are separate pipeline stages. Both must be connected and tested.
