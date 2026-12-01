@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from meenmitra.db.chunks import ChunkRepository
 from meenmitra.db.models import Document, IngestItem
 from meenmitra.ingest.chunk import chunk_pages
+from meenmitra.ingest.embed import embed_chunks
 from meenmitra.ingest.fetch import RETRYABLE, HostGate, Robots, Source, fetch_one
 from meenmitra.ingest.parse import ParseError, parse_file
 from meenmitra.ingest.store import document_id, save_document, save_failure
@@ -159,6 +160,18 @@ async def process(ctx: dict, session: AsyncSession, item: IngestItem) -> tuple[s
         status = "done"
     if problem:
         raise Permanent(problem)
+    embedder = ctx.get("embedder")
+    if embedder is not None:
+        result = await embed_chunks(
+            session,
+            embedder,
+            settings.chunk_strategy,
+            batch=settings.embed_batch,
+            pace=ctx.get("embed_pace"),
+            document_id=document.id,
+        )
+        if result["embedded"]:
+            status = "done"
     return status, pages
 
 

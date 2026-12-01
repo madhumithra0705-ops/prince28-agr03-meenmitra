@@ -29,8 +29,8 @@ async def chunked(session, key: str, texts: list[str]) -> Document:
         title=f"Doc {key}",
         doc_type="text",
         sha256=key * 64,
-        metadata_={},
-        pages=[Page(page_no=1, text="\n\n".join(texts), headings=[])],
+        document_metadata={},
+        pages=[Page(page_number=1, content="\n\n".join(texts), headings=[])],
     )
     session.add(document)
     await session.commit()
