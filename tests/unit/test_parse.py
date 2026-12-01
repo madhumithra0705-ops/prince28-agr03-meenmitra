@@ -47,7 +47,7 @@ def test_big_fonts_become_headings_and_the_path_follows_the_pages(tmp_path):
     )
     doc = parse_file(pdf)
     assert "# Fever Guidelines" in doc.pages[0].text and "## Dengue" in doc.pages[0].text
-    assert doc.pages[0].headings == []  # nothing came before page 1
+    assert doc.pages[0].headings == ["Fever Guidelines"]  # document title fallback
     assert doc.pages[1].headings == ["Fever Guidelines", "Dengue"]  # page 2 continues Dengue
     assert doc.pages[2].headings == ["Fever Guidelines", "Dengue"]
     assert doc.title == "Fever Guidelines"
