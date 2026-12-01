@@ -62,3 +62,12 @@ Measured today: 2,346 chunks from 1,092 pages = 2.1 chunks per page, 599,746 tok
 Rule: memory = chunks x numbers per vector x 4 bytes. Allow the same again for the index.
 For 1,000,000 chunks at 768 numbers: 3.1 GB of vectors.
 <!-- vectors:end -->
+
+### Day 6 estimate against Day 12 measurement (10,000 pages)
+
+| | Day 6 estimate | Day 12 measured |
+|---|---|---|
+| Vectors (768 numbers) | ~21.6 MiB | 66.0 MB |
+| Embedding everything once | ~$0.66 | Rs 78.26 (~$0.9) |
+
+The vector memory is about 3 times the Day 6 estimate. Day 6 assumed fewer vectors per page; the measured corpus gives 2.1 chunks per page (2,346 chunks from 1,092 pages), so the full target needs about 21,484 vectors. The cost estimate was close. Memory is still small: 66 MB of vectors (about 132 MB with the index) fits easily in Postgres, and at 256 numbers it would be 22 MB.
