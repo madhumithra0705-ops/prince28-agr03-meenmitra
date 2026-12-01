@@ -6,7 +6,6 @@ difference is where its work comes from: Redis instead of HTTP.
 
 import asyncio
 import logging
-import signal
 
 from arq.worker import Worker
 
@@ -14,6 +13,7 @@ from meenmitra.config import Settings, get_settings
 from meenmitra.db.ingest_jobs import IngestRepository
 from meenmitra.db.llm_calls import make_recorder
 from meenmitra.db.session import make_engine, make_sessionmaker
+from meenmitra.ingest.embed import TokenPace, build_embedder
 from meenmitra.ingest.fetch import make_client
 from meenmitra.llm.doc_meta import DocMeta
 from meenmitra.llm.gateway import build_gateway
@@ -27,10 +27,6 @@ logger = logging.getLogger("meenmitra.worker")
 
 async def startup(ctx: dict) -> None:
     settings: Settings = ctx["settings"]
-
-    logger.info("checking Redis connection")
-    await ctx["redis"].ping()
-    logger.info("Redis connection successful")
     if not ctx.get("embedded"):  # inside the API, logging is already set up
         setup_logging(settings.log_level)
         logging.getLogger("arq").handlers.clear()  # one log format: ours
@@ -38,8 +34,12 @@ async def startup(ctx: dict) -> None:
     engine = make_engine(settings)
     ctx["engine"], ctx["sessionmaker"] = engine, make_sessionmaker(engine)
     ctx["gateway"] = build_gateway(settings, make_recorder(ctx["sessionmaker"]))
-    ctx["http"] = make_client()
+    ctx["http"] = make_client(2)
     ctx["pace"] = Pace(settings.ingest_rpm)
+    ctx["embedder"] = build_embedder(settings)  # None without a key
+    ctx["embed_pace"] = TokenPace(settings.embed_tpm)
+    if ctx["embedder"] is None:
+        logger.warning("no embedding key: documents are chunked, not embedded")
     ctx["extract"] = None
     if ctx["gateway"].providers:
         try:
@@ -61,13 +61,10 @@ async def startup(ctx: dict) -> None:
 
 
 async def shutdown(ctx: dict) -> None:
-    http = ctx.get("http")
-    if http is not None:
-        await http.aclose()
-
-    engine = ctx.get("engine")
-    if engine is not None:
-        await engine.dispose()
+    await ctx["http"].aclose()
+    if hasattr(ctx.get("embedder"), "aclose"):
+        await ctx["embedder"].aclose()
+    await ctx["engine"].dispose()
 
 
 def worker_options(settings: Settings, *, embedded: bool = False) -> dict:
@@ -95,9 +92,6 @@ async def run_embedded(settings: Settings) -> None:
     except Exception:
         logger.exception("the embedded worker stopped: is REDIS_URL right?")
     finally:
-        if not hasattr(signal, "SIGUSR1"):
-            worker.handle_sig(signal.SIGTERM)
-            worker._handle_signals = True
         await worker.close()
 
 
