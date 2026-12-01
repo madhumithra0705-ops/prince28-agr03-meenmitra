@@ -45,3 +45,20 @@ Full corpus target: 2,000 additional CMFRI items and relevant notifications, tar
 3. **Which number is least certain, and how can I measure it better?** The estimated page and token counts are the least certain. HTML and text page counts are approximations, and scanned PDFs may not provide extractable text. I can improve accuracy by measuring more documents, checking extraction quality and comparing estimated tokens with actual embedding usage.
 
 4. **What changes if the corpus grows 10 times?** If the 10,000-page target grows to 100,000 pages and document characteristics remain similar, raw storage, extracted text, vector storage and embedding cost would each grow approximately ten times. That means about 3.57 GiB of raw files, 202.8 MiB of extracted text, 216.3 MiB of vectors and $6.64 in estimated embedding cost. These are projections, not guaranteed measurements.
+
+## Vectors (Day 12)
+
+<!-- vectors:start -->
+Measured today: 2,346 chunks from 1,092 pages = 2.1 chunks per page, 599,746 tokens.
+
+| | Today | Full target (10,000 pages) |
+|---|---|---|
+| Chunks | 2,346 | 21,484 |
+| Vectors at 768 numbers | 7.2 MB | 66.0 MB |
+| The same at 3072 numbers | 28.8 MB | 264.0 MB |
+| The same at 256 numbers | 2.4 MB | 22.0 MB |
+| Embedding everything once, list price | Rs 8.55 | Rs 78.26 |
+
+Rule: memory = chunks x numbers per vector x 4 bytes. Allow the same again for the index.
+For 1,000,000 chunks at 768 numbers: 3.1 GB of vectors.
+<!-- vectors:end -->

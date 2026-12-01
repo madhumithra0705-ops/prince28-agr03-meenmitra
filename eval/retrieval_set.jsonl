@@ -1,0 +1,10 @@
+{"q":"When is the annual fishing ban on Tamil Nadu's east coast?","expect":[{"doc":"gss1155a000607","page":26}]}
+{"q":"What is the scientific name of vanjiram?","expect":[{"doc":"35-a68c60fc70","page":22}]}
+{"q":"What welfare does a fisher family get during the ban period?","expect":[{"doc":"gss1155a000607","page":26}]}
+{"q":"I own a mechanised trawler in Rameswaram. What gear and mesh rules apply to me, which schemes can help me buy safety equipment, and what does CMFRI say about the stock of the main fish I catch?","expect":[{"doc":"65-ex-iii-1a","page":10},{"doc":"65-ex-iii-1a","page":11},{"doc":"pmmsy-guidelines-24-june-2020","page":150},{"doc":"pmmsy-guidelines-24-june-2020","page":151},{"doc":"marine-20fish-20stock-20status","page":10}]}
+{"q":"Compare PMMSY support for boat owners and for fish farmers.","expect":[{"doc":"pmmsy-guidelines-24-june-2020","page":151},{"doc":"pmmsy-guidelines-24-june-2020","page":152}]}
+{"q":"Will there be good catch near Dhanushkodi tomorrow?","expect":[]}
+{"q":"What is the Tamil name of Indian oil sardine and when is its fishing season?","expect":[{"doc":"35-a68c60fc70","page":25}]}
+{"q":"What is the minimum legal size for catching pomfret, and is there a penalty if I land smaller fish?","expect":[{"doc":"65-ex-iii-1a","page":10}]}
+{"q":"My boat has a 9 m length and a 120 HP engine. Does it need a licence, and what are the mesh size rules for that class?","expect":[{"doc":"65-ex-iii-1a","page":3},{"doc":"65-ex-iii-1a","page":6},{"doc":"65-ex-iii-1a","page":7},{"doc":"65-ex-iii-1a","page":8},{"doc":"65-ex-iii-1a","page":11}]}
+{"q":"What was the price of sardines at Rameswaram market yesterday?","expect":[]}

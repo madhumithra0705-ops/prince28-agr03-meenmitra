@@ -1,4 +1,4 @@
-# MeenMitra — Engineering Notes
+﻿# MeenMitra — Engineering Notes
 
 > Consolidated engineering work log from Day 1 through 24 November 2026.
 >
@@ -1318,3 +1318,75 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 ### One thing that went wrong today, and how I fixed it
 
 My first database inspection query used a page column that did not exist. I checked the SQLAlchemy model columns and corrected the query to use `page_no`. I also broadened the fishing-ban search after the initial document-title filter returned no results.
+
+## D12 Â· Embedding models compared
+
+<!-- embeddings:start -->
+| Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
+|---|---|---|---|---|---|---|---|
+| local:sentence-transformers/paraphrase-multilingual-mpnet-base-v2 @ 768 | 38% | 0.32 | 2,346 | 7.2 | 95 | 0.68 | 0.60 |
+
+Rank of the first right chunk for every question (- = not in the top 20):
+
+| # | Question | local:sentence-transformers/paraphrase-multilingual-mpnet-base-v2 @ 768 |
+|---|---|---|
+| 1 | When is the annual fishing ban on Tamil Nadu's east coast? | 3 |
+| 2 | What is the scientific name of vanjiram? | - |
+| 3 | What welfare does a fisher family get during the ban period? | 1 |
+| 4 | I own a mechanised trawler in Rameswaram. What gear and mesh rules app | 13 |
+| 5 | Compare PMMSY support for boat owners and for fish farmers. | - |
+| 6 | What is the Tamil name of Indian oil sardine and when is its fishing s | 1 |
+| 7 | What is the minimum legal size for catching pomfret, and is there a pe | 8 |
+| 8 | My boat has a 9 m length and a 120 HP engine. Does it need a licence,  | 18 |
+<!-- embeddings:end -->
+
+
+
+### D12 · Embeddings
+
+- First full run: ___ chunk texts, ___ requests, ___ min. Second run: embedded=___ requests=___ (the cache hit)
+- I chose ______ at ___ numbers because ___ (hit@5 ___ against ___ ).
+- A question both models got wrong: "___". Why (the chunk, the question, or the model?):
+- Best score of my unanswerable question 6: ___ . Lowest best score of an answerable one: ___
+
+### One thing that went wrong today, and how I fixed it
+
+1. Gemini embedding API quota error
+
+Problem: Gemini embedding comparison returned HTTP 429 because the API quota was exceeded.
+
+Solution: Checked the provider quota limitation and avoided repeatedly sending requests while the quota was unavailable. Local embedding models were used to continue the comparison work.
+
+Learning: API quota and rate limits must be considered when planning embedding experiments.
+
+2. Local BGE model loading took a long time
+
+Problem: The BGE comparison appeared stuck while loading and reconstructing the model. The process was interrupted.
+
+Solution: Tested the model separately using a small Python command. The model loaded successfully, confirming that the installation was working.
+
+Learning: Model loading and embedding evaluation are separate steps. A successful model load does not mean the full evaluation has completed.
+
+3. Retrieval comparison script field mismatch
+
+Problem: The retrieval comparison script used case.q, but the evaluation dataset stores the question under case.question.
+
+Solution: Updated the script to use the correct question field.
+
+Learning: Dataset field names must match the code that reads them.
+
+4. Embedding cache and duplicate processing
+
+Problem: Repeated ingestion must not generate duplicate embeddings for the same text and model.
+
+Solution: Added an embedding cache using text SHA-256, model name, and vector dimensions. The cache allows existing embeddings to be reused instead of sending the same text to the provider again.
+
+Learning: Idempotent embedding saves API usage, time, and storage.
+
+5. Worker embedding integration
+
+Problem: The ingestion worker was creating chunks but did not yet call the embedding-cache function.
+
+Solution: The worker needs to call embed_chunks() after chunk creation, using the current document ID, embedding model, chunk strategy, and token pacing.
+
+Learning: Creating chunks and generating embeddings are separate pipeline stages. Both must be connected and tested.
