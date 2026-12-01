@@ -123,10 +123,13 @@ def headings_in(
     return found, in_code
 
 
-def with_heading_paths(texts: list[str]) -> list[ParsedPage]:
+def with_heading_paths(
+    texts: list[str],
+    fallback_title: str = "Untitled document",
+) -> list[ParsedPage]:
     """Remember the active section path at the start of every page."""
     pages = []
-    path = []
+    path = [fallback_title.strip() or "Untitled document"]
     in_code = False
 
     for number, text in enumerate(texts, start=1):
@@ -168,7 +171,7 @@ def finish(
         parser=parser,
         kind=kind,
         title=document_title,
-        pages=with_heading_paths(texts),
+        pages=with_heading_paths(texts, document_title or "Untitled document"),
     )
 
 
