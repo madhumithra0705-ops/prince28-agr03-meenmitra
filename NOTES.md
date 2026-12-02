@@ -1344,7 +1344,7 @@ Rank of the first right chunk for every question (- = not in the top 20):
 
 ### D12 · Embeddings
 
-- First full run (gemini-embedding-001, 768): 2252 chunk texts; 1968 embedded, then stopped by the free-tier daily quota (HTTP 429). The remaining 284 run after the quota resets.
+- First full run (gemini-embedding-001, 768): 2252 chunk texts; the free-tier quota (HTTP 429) stopped the run on two days, and each time what was embedded was saved. After the last run: 2252 in the cache, 0 to embed. Second run: embedded=0 requests=0 (the cache hit).
 - Local run (local:BAAI/bge-small-en-v1.5, 384): 2252 chunk texts, 2176 already in the cache, embedded=76 requests=5 seconds=41. Second run: embedded=0 requests=0 (the cache hit).
 - I chose local:BAAI/bge-small-en-v1.5 at 384 numbers for now because cutting to 256 dropped hit@5 sharply (hit@5 62% against 38%); bge-small is not a Matryoshka model. Gemini (gemini-embedding-001 @ 768) will be compared after the quota resets.
 - A question both models got wrong: "What is the scientific name of vanjiram?". Why: the question uses the Tamil name only; the top hits were a species table and eel-species abstracts, not the page with the answer. The small English model does not link "vanjiram" to "seer fish" or its scientific name, so this is mainly a model and vocabulary limit (the question could also add "seer fish").
