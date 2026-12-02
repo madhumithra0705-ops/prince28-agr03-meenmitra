@@ -14,7 +14,9 @@ from meenmitra.config import Settings
 from meenmitra.db.ingest_jobs import IngestRepository
 from meenmitra.db.llm_calls import UsageRepository
 from meenmitra.db.repository import DocumentRepository
+from meenmitra.ingest.embed import Embedder
 from meenmitra.llm.gateway import LLMGateway
+from meenmitra.retrieval.retriever import Retriever
 from meenmitra.workers.queue import Queue
 
 
@@ -94,7 +96,25 @@ def require_admin(request: Request, x_admin_token: Annotated[str, Header()] = ""
         raise HTTPException(status_code=401, detail="Missing or wrong X-Admin-Token header.")
 
 
+def get_embedder(request: Request) -> Embedder:
+    embedder = request.app.state.embedder
+    if embedder is None:
+        detail = "No embedding model is configured: set GEMINI_API_KEY."
+        raise HTTPException(status_code=503, detail=detail)
+    return embedder
+
+
+async def get_retriever(
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_session)],
+    embedder: Annotated[Embedder, Depends(get_embedder)],
+) -> Retriever:
+    state = request.app.state
+    return Retriever(session, embedder, state.settings, state.query_vectors)
+
+
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
+RetrieverDep = Annotated[Retriever, Depends(get_retriever)]
 IngestRepoDep = Annotated[IngestRepository, Depends(get_ingest_repo)]
 QueueDep = Annotated[Queue, Depends(get_queue)]
 ManifestDep = Annotated[list[dict], Depends(get_manifest)]
