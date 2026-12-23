@@ -1312,7 +1312,7 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 | 10 | fixed | CHAPTER I, p.57 | 398 | No | English form joined with Tamil legacy-font text |
 
 - The chunk that holds the answer to my question 1 ("When is the annual fishing ban on Tamil Nadu's east coast?"): structure chunk **2137 (page 26)**, fixed chunk **4255 (page 25)**. I would rather show the model structure chunk 2137 because it contains the answer in a focused, self-contained chunk with the correct page reference.
-- I chose the **structure** strategy because its median chunk size is **257 tokens compared with 398 for fixed**, and structure chunk 2137 gives the fishing-ban answer in just 135 tokens without unrelated welfare-scheme content.
+- I chose gemini-embedding-001 at 768 numbers because hit@5 is the same as local bge-small (62% against 62%) but MRR is higher (0.46 against 0.32): the right page comes higher. It needs no change in .env or Render, the column is vector(768) and the live service already has the key. bge-small is smaller (3.6 MB against 7.2 MB) and faster (58 ms against 144 ms), but it would need a vector(384) column, a re-index and the local model on Render. gemini-embedding-2 returned HTTP 429 on every attempt with my key and gemini-embedding-001 at 256 numbers was not run, so those two are not compared.
 - Chunk size: **400 tokens**, because it provides a practical limit while allowing the chunker to preserve meaningful sections and table structure. Some oversized chunks still need attention.
 
 ### One thing that went wrong today, and how I fixed it
@@ -1324,21 +1324,21 @@ My first database inspection query used a page column that did not exist. I chec
 <!-- embeddings:start -->
 | Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
 |---|---|---|---|---|---|---|---|
-| local:BAAI/bge-small-en-v1.5 @ 384 | 62% | 0.32 | 2,346 | 3.6 | 39 | 0.76 | 0.72 |
-| local:BAAI/bge-small-en-v1.5 @ 256 | 38% | 0.34 | 2,346 | 2.4 | 32 | 0.79 | 0.74 |
+| gemini-embedding-001 @ 768 | 62% | 0.46 | 2,346 | 7.2 | 144 | 0.74 | 0.70 |
+| local:BAAI/bge-small-en-v1.5 @ 384 | 62% | 0.32 | 2,346 | 3.6 | 58 | 0.76 | 0.72 |
 
 Rank of the first right chunk for every question (- = not in the top 20):
 
-| # | Question | local:BAAI/bge-small-en-v1.5 @ 384 | local:BAAI/bge-small-en-v1.5 @ 256 |
+| # | Question | gemini-embedding-001 @ 768 | local:BAAI/bge-small-en-v1.5 @ 384 |
 |---|---|---|---|
 | 1 | When is the annual fishing ban on Tamil Nadu's east coast? | 2 | 2 |
 | 2 | What is the scientific name of vanjiram? | - | - |
-| 3 | What welfare does a fisher family get during the ban period? | 4 | - |
-| 4 | I own a mechanised trawler in Rameswaram. What gear and mesh rules app | 4 | 6 |
+| 3 | What welfare does a fisher family get during the ban period? | 1 | 4 |
+| 4 | I own a mechanised trawler in Rameswaram. What gear and mesh rules app | - | 4 |
 | 5 | Compare PMMSY support for boat owners and for fish farmers. | - | - |
 | 6 | What is the Tamil name of Indian oil sardine and when is its fishing s | 1 | 1 |
-| 7 | What is the minimum legal size for catching pomfret, and is there a pe | 2 | 1 |
-| 8 | My boat has a 9 m length and a 120 HP engine. Does it need a licence,  | 12 | 12 |
+| 7 | What is the minimum legal size for catching pomfret, and is there a pe | 1 | 2 |
+| 8 | My boat has a 9 m length and a 120 HP engine. Does it need a licence,  | 5 | 12 |
 <!-- embeddings:end -->
 
 
@@ -1346,9 +1346,9 @@ Rank of the first right chunk for every question (- = not in the top 20):
 
 - First full run (gemini-embedding-001, 768): 2252 chunk texts; the free-tier quota (HTTP 429) stopped the run on two days, and each time what was embedded was saved. After the last run: 2252 in the cache, 0 to embed. Second run: embedded=0 requests=0 (the cache hit).
 - Local run (local:BAAI/bge-small-en-v1.5, 384): 2252 chunk texts, 2176 already in the cache, embedded=76 requests=5 seconds=41. Second run: embedded=0 requests=0 (the cache hit).
-- I chose local:BAAI/bge-small-en-v1.5 at 384 numbers for now because cutting to 256 dropped hit@5 sharply (hit@5 62% against 38%); bge-small is not a Matryoshka model. Gemini (gemini-embedding-001 @ 768) will be compared after the quota resets.
+- I chose gemini-embedding-001 at 768 numbers because hit@5 is the same as local bge-small (62% against 62%) but MRR is higher (0.46 against 0.32): the right page comes higher. It needs no change in .env or Render, the column is vector(768) and the live service already has the key. bge-small is smaller (3.6 MB against 7.2 MB) and faster (58 ms against 144 ms), but it would need a vector(384) column, a re-index and the local model on Render. gemini-embedding-2 returned HTTP 429 on every attempt with my key and gemini-embedding-001 at 256 numbers was not run, so those two are not compared.
 - A question both models got wrong: "What is the scientific name of vanjiram?". Why: the question uses the Tamil name only; the top hits were a species table and eel-species abstracts, not the page with the answer. The small English model does not link "vanjiram" to "seer fish" or its scientific name, so this is mainly a model and vocabulary limit (the question could also add "seer fish").
-- Best score of my unanswerable question 6: 0.716 . Lowest best score of an answerable one: 0.630 (question 2, vanjiram). The unanswerable question scored higher than an answerable one, so a single score cut-off cannot separate them.
+- Best score of my unanswerable question 6: 0.67 . Lowest best score of an answerable one: 0.59 (question 2, vanjiram). The unanswerable question scored higher than an answerable one, so a single score cut-off cannot separate them.
 
 ### One thing that went wrong today, and how I fixed it
 
