@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     usd_inr: float = 95.0  # rupees per US dollar, for cost estimates
     prompts_dir: Path = Path("prompts")
+    ask_router: bool = True
+    ask_k: int = 5
+    ask_min_score: float = 0.35
 
     # Queue and worker (Day 10). One Redis; the worker is a second process running the same code.
     redis_url: str = "redis://localhost:6379"

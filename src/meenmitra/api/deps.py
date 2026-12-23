@@ -16,6 +16,7 @@ from meenmitra.db.llm_calls import UsageRepository
 from meenmitra.db.repository import DocumentRepository
 from meenmitra.ingest.embed import Embedder
 from meenmitra.llm.gateway import LLMGateway
+from meenmitra.rag.answer import Answerer
 from meenmitra.retrieval.retriever import Retriever
 from meenmitra.workers.queue import Queue
 
@@ -113,7 +114,16 @@ async def get_retriever(
     return Retriever(session, embedder, state.settings, state.query_vectors)
 
 
+async def get_answerer(
+    request: Request,
+    retriever: Annotated[Retriever, Depends(get_retriever)],
+    gateway: Annotated[LLMGateway, Depends(get_gateway)],
+) -> Answerer:
+    return Answerer(gateway, retriever, request.app.state.ask_config)
+
+
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
+AnswererDep = Annotated[Answerer, Depends(get_answerer)]
 RetrieverDep = Annotated[Retriever, Depends(get_retriever)]
 IngestRepoDep = Annotated[IngestRepository, Depends(get_ingest_repo)]
 QueueDep = Annotated[Queue, Depends(get_queue)]
