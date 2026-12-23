@@ -356,6 +356,7 @@ async def fetch_one(
         record = {
             **base_record,
             "status": "blocked",
+            "error": "Blocked by robots.txt",
             "timestamp": now_iso(),
         }
         manifest.add(record)
@@ -363,7 +364,6 @@ async def fetch_one(
 
     parsed = urlparse(src.url)
     destination = root / raw_dir / slug(src.source) / f"{file_stem(src)}.bin"
-
     async with slots:
         for attempt in range(1, max_attempts + 1):
             await gate.wait(parsed.netloc, crawl_delay)
