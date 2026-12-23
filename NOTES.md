@@ -1391,3 +1391,47 @@ Problem: The ingestion worker was creating chunks but did not call the embedding
 Solution: The worker now calls embed_chunks() after chunk creation, using the current document ID, embedding model, chunk strategy, and token pacing (commit b18fae3). The integration tests were corrected to cover it.
 
 Learning: Creating chunks and generating embeddings are separate pipeline stages. Both must be connected and tested.
+
+## D13 · The index: recall against speed
+
+<!-- index:start -->
+2,346 vectors, 50 queries, k = 10.
+
+| Search | recall@10 | p95 ms | median ms |
+|---|---|---|---|
+| Exact (no index) | 100% | 65.9 | 50.1 |
+| HNSW, ef_search = 10 | 97% | 134.7 | 53.4 |
+| HNSW, ef_search = 40 | 99% | 83.5 | 46.0 |
+| HNSW, ef_search = 100 | 99% | 118.7 | 71.3 |
+
+EXPLAIN ANALYZE (ef_search = 10):
+
+```
+Limit  (cost=212.98..277.37 rows=10 width=12) (actual time=0.148..0.187 rows=10.00 loops=1)
+  Buffers: shared hit=178
+  ->  Index Scan using ix_chunks_embedding_hnsw on chunks  (cost=212.98..9601.19 rows=1458 width=12) (actual time=0.147..0.185 rows=10.00 loops=1)
+        Order By: (embedding <=> '[...]'::vector)
+        Filter: ((embedding IS NOT NULL) AND ((strategy)::text = 'structure'::text))
+        Index Searches: 1
+        Buffers: shared hit=178
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.107 ms
+Execution Time: 0.229 ms
+```
+<!-- index:end -->
+
+### D13 · Search
+
+- Question 1: the page from my Answer key is at rank 1 (score 0.88). Top score of question 6 (unanswerable): 0.67
+- A filter I tried: ?doc_kind=faq → 5 results (all from the PMMSY FAQ document)
+- ef_search I keep: 40, because recall is 99% (10 gives 97%, 100 gives the same 99% but is slower; from the index table above)
+- Live: /v1/search on my live URL answered in ___ s (awake)
+
+### One thing that went wrong today, and how I fixed it
+
+Problem: after I merged a docs-only pull request, the CD workflow failed with "Can't locate revision identified by '4ad8d33a26cf'". I had already applied the Day 13 migration to Neon from my branch, but main did not have that migration file yet, so `alembic upgrade head` in CD could not find Neon's revision.
+
+Solution: the failed step stopped before the deploy, so the live service kept running the old version and the database was fine. I did not downgrade. I finished Day 13 and merged it, so main has the migration file again and CD matches Neon.
+
+Learning: apply a migration to a shared database only when the same migration file will reach main soon, or deploy migrations from CI only.

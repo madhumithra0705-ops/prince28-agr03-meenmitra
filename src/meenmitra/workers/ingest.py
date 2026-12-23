@@ -1,4 +1,4 @@
-"""One job = one document: get the file, parse it, extract its record, cut it into chunks.
+"""One job = one document: get the file, parse, extract, chunk, embed, index.
 
 A job can run twice (the worker died, or a retry). That is safe, because every step first
 checks what is already in the database: a document is identified by its content hash.
@@ -20,11 +20,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from meenmitra.db.chunks import ChunkRepository
 from meenmitra.db.models import Document, IngestItem
 from meenmitra.ingest.chunk import chunk_pages
-from meenmitra.ingest.embed import embed_chunks
+from meenmitra.ingest.embed import EmbeddingError, embed_chunks
 from meenmitra.ingest.fetch import RETRYABLE, HostGate, Robots, Source, fetch_one
 from meenmitra.ingest.parse import ParseError, parse_file
 from meenmitra.ingest.store import document_id, save_document, save_failure
 from meenmitra.llm.extract import document_text, extract, save
+from meenmitra.retrieval.vector import index_embeddings
 
 logger = logging.getLogger("meenmitra.worker")
 GITHUB_BLOB = re.compile(r"^https://github\.com/([^/]+/[^/]+)/blob/[^/]+/(.+)$")
@@ -104,11 +105,7 @@ async def get_file(
     )
     if result["status"] == "downloaded":
         return folder / result["path"]
-    problem = (
-        "download blocked by robots.txt"
-        if result["status"] == "blocked"
-        else f"download {result['status']}: {result.get('error', '')}"
-    )
+    problem = f"download {result['status']}: {result.get('error', '')}"
     if result["status"] == "blocked" or result.get("http_status") not in {None, *RETRYABLE}:
         raise Permanent(problem)  # robots.txt, 403, 404: asking again changes nothing
     raise RuntimeError(problem)  # 5xx, timeout: worth another try later
@@ -158,20 +155,27 @@ async def process(ctx: dict, session: AsyncSession, item: IngestItem) -> tuple[s
         )
         await chunks.replace(document, settings.chunk_strategy, pieces)
         status = "done"
+    embedder = ctx.get("embedder")  # None without a key: chunks are stored, not embedded
+    if embedder:
+        try:
+            made = await embed_chunks(
+                session,
+                embedder,
+                settings.chunk_strategy,
+                batch=settings.embed_batch,
+                pace=ctx.get("embed_pace"),
+                document_id=document.id,
+            )
+        except EmbeddingError as error:
+            if error.status in (400, 401, 403, 404):  # a wrong key or model: retrying won't help
+                raise Permanent(f"embed: {error}") from error
+            raise  # 429, 5xx, network: the queue tries again in 30 s
+        indexed = await index_embeddings(  # cache -> chunks.embedding: now they can be found
+            session, embedder.model, embedder.dims, settings.chunk_strategy, document.id
+        )
+        status = "done" if made["embedded"] or indexed else status
     if problem:
         raise Permanent(problem)
-    embedder = ctx.get("embedder")
-    if embedder is not None:
-        result = await embed_chunks(
-            session,
-            embedder,
-            settings.chunk_strategy,
-            batch=settings.embed_batch,
-            pace=ctx.get("embed_pace"),
-            document_id=document.id,
-        )
-        if result["embedded"]:
-            status = "done"
     return status, pages
 
 
@@ -199,14 +203,13 @@ async def ingest_document(ctx: dict, item_id: int) -> str:
         except Exception as error:
             await session.rollback()
             reason = f"{type(error).__name__}: {error}"[:500]
-            logger.exception("item %s failed on attempt %s", item_id, attempt)
             if attempt >= max_tries:
                 item.status, item.error = "failed", f"gave up after {attempt} tries: {reason}"
             else:
                 item.status, item.error = "queued", f"try {attempt} failed: {reason}"
                 await session.commit()
+                logger.warning("item %s will be retried: %s", item_id, reason)
                 raise Retry(defer=attempt * 30) from error  # in 30 s, then 60 s, then give up
-
         await session.commit()
         logger.info("item %s %s", item_id, item.status)
         return item.status

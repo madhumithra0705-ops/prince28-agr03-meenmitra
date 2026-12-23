@@ -3,6 +3,7 @@
 from datetime import date, datetime
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     DateTime,
     ForeignKey,
@@ -190,10 +191,8 @@ class Chunk(Base):
     __tablename__ = "chunks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    document_id: Mapped[str] = mapped_column(
-        String(50),
-        ForeignKey("documents.id", ondelete="CASCADE"),
-        index=True,
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
     )
     # small-to-big: a chunk may point at a bigger chunk of the same section (kind "parent")
     parent_id: Mapped[int | None] = mapped_column(
@@ -210,9 +209,19 @@ class Chunk(Base):
     tokens: Mapped[int]
     sha256: Mapped[str] = mapped_column(String(64), index=True)  # of the text: the cache key
     text: Mapped[str] = mapped_column(Text)
+    # The chunk as a point in space. 768 must equal EMBED_DIMS. Empty until the chunk is indexed.
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(768))
 
     __table_args__ = (
         UniqueConstraint("document_id", "strategy", "ordinal", name="uq_chunks_position"),
+        # HNSW: a graph that finds near neighbours without comparing with every row
+        Index(
+            "ix_chunks_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_with={"m": 16, "ef_construction": 64},
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
         Index(
             "ix_chunks_metadata_gin",
             "metadata",

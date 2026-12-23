@@ -179,14 +179,17 @@ async def test_the_job_cuts_chunks_even_when_extraction_fails_and_updates_them_l
     assert await world["count"](Chunk) == chunks
 
 
-async def test_the_job_embeds_new_chunks_once_and_retries_when_the_provider_is_busy(world):
+async def test_the_job_embeds_and_indexes_once_and_retries_when_the_provider_is_busy(world):
     ctx, llm = world["ctx"], world["llm"]
-    ctx["embedder"] = FakeEmbedder()
+    ctx["embedder"] = FakeEmbedder(dims=768)  # the size of the chunks.embedding column
     _, (first,) = await world["queue"](world["record"]("fees.md"))
     llm.script = [GOOD]
     assert await ingest_document(ctx, first) == "done"
     vectors = await world["count"](EmbeddingCache)
     assert vectors == await world["count"](Chunk) >= 1
+    async with ctx["sessionmaker"]() as session:
+        indexed = select(func.count()).select_from(Chunk).where(Chunk.embedding.is_not(None))
+        assert await session.scalar(indexed) == vectors  # searchable as soon as the job ends
 
     _, (again,) = await world["queue"](world["record"]("fees.md"))
     assert await ingest_document(ctx, again) == "skipped"  # nothing new: no call, no vector
