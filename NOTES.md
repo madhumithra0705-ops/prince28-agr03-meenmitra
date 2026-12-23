@@ -1423,10 +1423,10 @@ Execution Time: 0.229 ms
 
 ### D13 · Search
 
-- Question 1: the page from my Answer key is at rank 1 (score 0.88). Top score of question 6 (unanswerable): 0.67
+- Question 1: the page from my Answer key is at rank 2 (page 26, score 0.79; page 40 is rank 1 with 0.88). Top score of question 6 (unanswerable): 0.67
 - A filter I tried: ?doc_kind=faq → 5 results (all from the PMMSY FAQ document)
 - ef_search I keep: 40, because recall is 99% (10 gives 97%, 100 gives the same 99% but is slower; from the index table above)
-- Live: /v1/search on my live URL answered in ___ s (awake)
+- Live: /v1/search on my live URL answered in 0.34 s (awake)
 
 ### One thing that went wrong today, and how I fixed it
 
