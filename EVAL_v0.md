@@ -1,0 +1,18 @@
+# EVAL v0: my questions, my product's answers
+
+Asked http://localhost:8000 on 2026-12-23 21:24. Cited an expected document: 2 of 8. Unanswerable refused: 2 of 2. Slowest answer: 58.8 s.
+
+Right? is mine to fill: R = right and complete, P = partly, W = wrong, C = correct refusal.
+
+| # | Question | Answer | Sources | Expected source cited? | Right? |
+|---|---|---|---|---|---|
+| 1 | When is the annual fishing ban on Tamil Nadu's east coast? | The annual fishing ban on Tamil Nadu's East Coast is implemented for 61 days from April 15th to June 14th [1, 2]. Please confirm these dates with the official notice or your local fisheries office. In an emergency, point to the official warning or helpline. | [1] POLICY NOTE p.26; [2] POLICY NOTE p.40 | yes | ___ |
+| 2 | What is the scientific name of vanjiram? | I don't know based on my documents. | - | refused | ___ |
+| 3 | What welfare does a fisher family get during the ban period? | As MeenMitra, I am here to help. During the fishing ban period, financial assistance is provided as livelihood and nutritional support for traditional and socio-economically backward, eligible active marine and inland fishermen families to help conserve fisheries resources [5]. For instance, a relief sum was previously disbursed to eligible fishermen families of coastal districts [1]. Please confirm the exact amounts, dates, and eligibility with the official notice or your local fisheries office. In an emergency, please point to the official warning or helpline. | [5] PRADHAN MANTRI MATSYA SAMPADA YOJANA p.52; [1] POLICY NOTE p.26 | yes | ___ |
+| 4 | I own a mechanised trawler in Rameswaram. What gear and mesh rules apply to me, â€¦ | I don't know based on my documents. | - | refused | ___ |
+| 5 | Compare PMMSY support for boat owners and for fish farmers. | Under the PMMSY scheme, support for boat owners and fishers includes the acquisition of deep-sea fishing vessels, up-gradation of existing vessels, safety kits for traditional and motorized vessels, and providing boats and nets for traditional fishers [1]. Financial assistance is also offered for livelihood and nutritional support during fishing ban periods, along with communication, tracking, and PFZ devices [1, 2]. For fish farmers, the supported activities include the development of hatcheries, construction of grow-out and rearing ponds with input costs, Recirculatory Aquaculture Systems (RAS), biofloc units, cage culture in reservoirs, open sea cages, seaweed and bivalve culture, and the construction of raceways for trout farming [1]. Please confirm precise details, amounts, and eligibility with the official notice or your local fisheries office. | [1] Pradhan Mantri Matsya Sampada Yojana p.5; [2] PRADHAN MANTRI MATSYA SAMPADA YOJANA p.52 | no | ___ |
+| 6 | Will there be good catch near Dhanushkodi tomorrow? | I don't know based on my documents. | - | refused âœ“ | ___ |
+| 7 | What is the Tamil name of Indian oil sardine and when is its fishing season? | The Indian oil sardine (*Sardinella longiceps*) is popularly called 'maththi' in Tamil [1]. Please confirm any details regarding fishing seasons, dates, or official notices with your local office. | [1] FISHERIES MANAGEMENT FOR p.25 | no | ___ |
+| 8 | What is the minimum legal size for catching pomfret, and is there a penalty if Iâ€¦ | I don't know based on my documents. | - | refused | ___ |
+| 9 | My boat has a 9 m length and a 120 HP engine. Does it need a licence, and what aâ€¦ | I don't know based on my documents. | - | refused | ___ |
+| 10 | What was the price of sardines at Rameswaram market yesterday? | I don't know based on my documents. | - | refused âœ“ | ___ |
